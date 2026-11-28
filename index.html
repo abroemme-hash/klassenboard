@@ -454,7 +454,7 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
   }
 
   /* ---------- Timer mit lautem Ton ---------- */
-  var setSec=300,remain=300,running=false,endAt=0,iv=null,ctx=null;
+  var setSec=300,remain=300,running=false,endAt=0,iv=null;
   var clock=$('clock'),cMin=$('cMin'),cSec=$('cSec'),bar=$('bar'),goBtn=$('tGo');
   function showTimer(){
     var s=Math.max(0,Math.ceil(remain));
@@ -463,43 +463,10 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
     clock.classList.toggle('warn',running&&s<=10&&s>0);
   }
   function enableSet(on){cMin.readOnly=cSec.readOnly=!on;}
-  function audio(){
-    if(!ctx){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C();}
-    if(ctx.state==='suspended')ctx.resume();
-    return ctx;
-  }
-  var master=null;
-  function stopAlarm(){if(master){try{master.disconnect();}catch(e){}master=null;}}
-  function tone(c,type,t,d,f0,f1,g){
-    var o=c.createOscillator(),a=c.createGain();
-    o.type=type;o.frequency.setValueAtTime(f0,t);
-    if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+d);
-    a.gain.setValueAtTime(0.0001,t);a.gain.exponentialRampToValueAtTime(g,t+0.01);
-    a.gain.setValueAtTime(g,t+Math.max(0.02,d-0.04));a.gain.exponentialRampToValueAtTime(0.0001,t+d);
-    o.connect(a);a.connect(master);o.start(t);o.stop(t+d+0.02);
-    return o;
-  }
-  /* Chaos-Wecker: Sirene, Boings, Quietscheente, schiefe Hupe (ca. 5 Sekunden). "Zurück" stoppt ihn. */
-  function alarm(){
-    var c=audio();if(!c)return;
-    stopAlarm();
-    var comp=c.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=12;
-    master=c.createGain();master.connect(comp);comp.connect(c.destination);
-    var t=c.currentTime+0.05,i;
-    for(i=0;i<3;i++){tone(c,'sawtooth',t+i*0.5,0.25,500,1600,0.55);tone(c,'sawtooth',t+i*0.5+0.25,0.25,1600,500,0.55);}
-    t+=1.6;
-    for(i=0;i<3;i++){
-      var s=t+i*0.42,o=tone(c,'triangle',s,0.4,760,120,0.9),lfo=c.createOscillator(),lg=c.createGain();
-      lfo.frequency.value=26;lg.gain.value=95;lfo.connect(lg);lg.connect(o.frequency);lfo.start(s);lfo.stop(s+0.42);
-    }
-    t+=1.35;
-    for(i=0;i<4;i++){tone(c,'square',t+i*0.22,0.09,1300,2500,0.45);tone(c,'square',t+i*0.22+0.09,0.09,2500,1100,0.45);}
-    t+=1.0;
-    for(i=0;i<3;i++){
-      var h=t+i*0.26,d=i===2?0.9:0.18;
-      tone(c,'square',h,d,311,0,0.45);tone(c,'square',h,d,330,0,0.45);tone(c,'sawtooth',h,d,622,0,0.3);
-    }
-  }
+  /* Weckton aus audio/wecker.wav. "Zurück" stoppt ihn. */
+  var wecker=new Audio('audio/wecker.wav');wecker.preload='auto';
+  function stopAlarm(){wecker.pause();wecker.currentTime=0;}
+  function alarm(){stopAlarm();var p=wecker.play();if(p)p.catch(function(){});}
   function finish(){
     clearInterval(iv);iv=null;running=false;remain=0;showTimer();
     clock.classList.add('done');goBtn.textContent='Nochmal';enableSet(true);goBtn.dataset.state='done';
@@ -512,7 +479,7 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
   }
   function resetClock(){clock.classList.remove('done','warn');goBtn.dataset.state='';}
   goBtn.addEventListener('click',function(){
-    audio();stopAlarm();
+    stopAlarm();
     if(goBtn.dataset.state==='done'){remain=setSec;resetClock();showTimer();}
     if(running){clearInterval(iv);iv=null;running=false;goBtn.textContent='Weiter';enableSet(false);showTimer();return;}
     if(remain<=0)return;
