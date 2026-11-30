@@ -232,7 +232,7 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
 .spruch-text{font-weight:600;font-size:2.3cqw;line-height:1.2;text-wrap:balance;flex:1 1 auto;min-width:0}
 .spruch .btn{flex:none}
 /* ---------- Skyline als Hintergrund der ganzen Bühne ---------- */
-.stage{background:url("img/skyline.jpg") center/cover no-repeat;border-radius:calc(var(--u) * 1.4);gap:calc(var(--u) * 0.9);padding:calc(var(--u) * 1);grid-template-rows:calc(var(--u) * 9) calc(var(--u) * 16.8) minmax(0,1fr) calc(var(--u) * 6) auto;grid-template-areas:"head head head" "line line line" "timer hw day" "spruch spruch spruch" "links links links"}
+.stage{background:url("img/skyline.jpg") center/cover no-repeat;border-radius:calc(var(--u) * 1.4);gap:calc(var(--u) * 0.9);padding:calc(var(--u) * 1);grid-template-rows:calc(var(--u) * 9) calc(var(--u) * 16.8) minmax(0,1fr) calc(var(--u) * 9.4) auto;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) minmax(0,.9fr);grid-template-areas:"head head head" "line line line" "timer hw day" "spruch hw day" "links links links"}
 .head{align-items:flex-start;padding:0;border:0;background:none;box-shadow:none}
 .greet-text{max-width:48%;background:rgba(255,255,255,.9)}
 .baer{height:78%;bottom:0}
@@ -260,6 +260,46 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
 .head .deco{top:-8%;bottom:auto;height:114%}
 .head .baer{top:-4%;bottom:auto;height:108%}
 .head .bubble{top:1cqw}
+/* ---------- Hausaufgaben je Schultag ---------- */
+.hw-list{gap:0}
+.hw-day{display:flex;align-items:flex-start;gap:.8cqw;padding:.3cqw 0;border-top:.14cqw dashed rgba(43,58,102,.35);min-width:0}
+.hw-day:first-child{border-top:0}
+.hw-date{flex:none;width:7.6cqw;font-weight:700;font-size:1.35cqw;line-height:1.5;white-space:nowrap}
+.hw-date small{display:block;font-weight:400;font-size:1cqw;line-height:1;color:#5B6580}
+.hw-entries{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.25cqw}
+.hw-day .hw-item{margin:0;padding:0;gap:.7cqw}
+.hw-day .hw-img{width:2cqw;height:2cqw}
+.hw-day .hw-task{min-width:0;font-size:1.45cqw;line-height:1.25;-webkit-line-clamp:2;line-clamp:2}
+.hw-day.today .hw-date,.hw-day.today .hw-date small{color:var(--acc);font-weight:700}
+.hw-day.today .hw-img{width:2.4cqw;height:2.4cqw}
+.hw-day.today .hw-task{color:var(--acc);font-weight:700;font-size:1.75cqw;-webkit-line-clamp:2;line-clamp:2}
+.hw-none{font-size:1.2cqw;line-height:1.7;color:#7A839B}
+.hw-later{font-weight:600;font-size:1cqw;color:#5B6580;padding-top:.2cqw}
+.eng .hw-day{padding:.15cqw 0}
+.eng .hw-day .hw-task{font-size:1.2cqw;-webkit-line-clamp:1;line-clamp:1}
+.eng .hw-day .hw-img{width:1.6cqw;height:1.6cqw}
+.eng .hw-date small{display:none}
+.eng .hw-day.today .hw-task{font-size:1.45cqw}
+/* ---------- Mutmachspruch nur unter dem Timer, Hausaufgaben über beide Reihen ---------- */
+.spruch{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;gap:.2cqw .8cqw;padding-block:.7cqw}
+.spruch .tag{max-width:none;font-size:1.35cqw;grid-area:1/1}
+.spruch .btn{grid-area:1/2;font-size:1cqw;min-height:2.1cqw;padding:.05cqw .7cqw}
+.spruch-text{grid-area:2/1/3/3;font-size:1.75cqw}
+.day{display:flex;flex-direction:column;justify-content:center}
+.day .date-de{font-size:3.2cqw}
+.hw-date{width:8.8cqw;font-size:1.6cqw}
+.hw-date small{font-size:1.15cqw}
+.hw-day{padding:.55cqw 0}
+.hw-day .hw-img{width:2.4cqw;height:2.4cqw}
+.hw-day .hw-task{font-size:1.75cqw}
+.hw-day.today .hw-img{width:2.8cqw;height:2.8cqw}
+.hw-day.today .hw-task{font-size:2.1cqw}
+.hw-none{font-size:1.45cqw}
+.hw-later{font-size:1.2cqw}
+.eng .hw-day{padding:.2cqw 0}
+.eng .hw-day .hw-task{font-size:1.45cqw}
+.eng .hw-day .hw-img{width:1.9cqw;height:1.9cqw}
+.eng .hw-day.today .hw-task{font-size:1.7cqw}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -584,23 +624,49 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
     return tag;
   }
   var hwShown='';
+  /* Übersicht: heute Fälliges (falls vorhanden) und die nächsten drei Schultage (Mo–Fr) */
+  function naechsteSchultage(now,n){
+    var out=[],d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    while(out.length<n){d.setDate(d.getDate()+1);if(PLAN[d.getDay()])out.push(isoOf(d));}
+    return out;
+  }
+  function hwEntry(h){
+    var sj=sjOf(h.fach);
+    return '<span class="hw-item" data-id="'+esc(h.id)+'" role="button" tabindex="0" title="'+esc(h.text)+' (zum Löschen anklicken)" style="--sc:'+sj.c+';--img:url('+sj.img+')"><span class="hw-img" aria-hidden="true"></span><span class="hw-task"><span class="hw-fach">'+sj.abbr+'</span> '+esc(h.text)+'</span></span>';
+  }
   function hwRender(now){
     var today=isoOf(now),tomorrow=isoOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
     var list=hwSorted(),key=today+'|'+JSON.stringify(list);
     if(key===hwShown)return;
     hwShown=key;
-    var ul=$('hwList'),html='',i;
-    if(!list.length){ul.innerHTML='<li class="hw-empty">Keine Hausaufgaben.</li>';return;}
-    for(i=0;i<list.length;i++){
-      var h=list[i],sj=sjOf(h.fach),isToday=h.due===today;
-      html+='<li class="hw-item'+(isToday?' today':'')+'" data-id="'+esc(h.id)+'" role="button" tabindex="0" title="Zum Löschen anklicken" style="--sc:'+sj.c+';--img:url('+sj.img+')"><span class="hw-img" aria-hidden="true"></span><span class="hw-t"><span class="hw-task"><span class="hw-fach">'+sj.abbr+'</span> '+esc(h.text)+'</span><span class="hw-due">'+dueLabel(h.due,today,tomorrow)+'</span></span></li>';
-    }
+    var ul=$('hwList'),html='',shown=0,days=naechsteSchultage(now,3);
+    if(list.some(function(h){return h.due===today;}))days.unshift(today);
+    days.forEach(function(iso){
+      var items=list.filter(function(h){return h.due===iso;}),d=fromIso(iso);
+      shown+=items.length;
+      var wann=iso===today?'heute':(iso===tomorrow?'morgen':'');
+      html+='<li class="hw-day'+(iso===today?' today':'')+'"><span class="hw-date">'+WD_KURZ[d.getDay()]+', '+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+(wann?'<small>'+wann+'</small>':'')+'</span><span class="hw-entries">'+(items.length?items.map(hwEntry).join(''):'<span class="hw-none">keine</span>')+'<span class="hw-more" hidden></span></span></li>';
+    });
+    if(list.length>shown)html+='<li class="hw-later">+ '+(list.length-shown)+' später (unter „Eintragen“)</li>';
     ul.innerHTML=html;
-    var items=ul.children,removed=0;
-    while(ul.scrollHeight>ul.clientHeight+1&&items.length>1){ul.removeChild(items[items.length-1]);removed++;}
-    if(removed>0){
-      var more=document.createElement('li');more.className='hw-more';more.textContent='+ '+removed+' weitere';ul.appendChild(more);
-      while(ul.scrollHeight>ul.clientHeight+1&&items.length>2){ul.removeChild(items[items.length-2]);removed++;more.textContent='+ '+removed+' weitere';}
+    hwFit(ul);
+  }
+  /* Passt nicht alles hinein: erst enger setzen, dann beim vollsten Tag kürzen */
+  function hwFit(ul){
+    function zuHoch(){return ul.scrollHeight>ul.clientHeight+1;}
+    ul.classList.remove('eng');
+    if(!zuHoch())return;
+    ul.classList.add('eng');
+    while(zuHoch()){
+      var voll=null,max=1;
+      Array.prototype.forEach.call(ul.querySelectorAll('.hw-day'),function(li){
+        var n=li.querySelectorAll('.hw-item').length;if(n>max){max=n;voll=li;}
+      });
+      if(!voll)break;
+      var items=voll.querySelectorAll('.hw-item'),weg=items[items.length-1],more=voll.querySelector('.hw-more');
+      weg.parentNode.removeChild(weg);
+      var k=(+more.getAttribute('data-n')||0)+1;
+      more.setAttribute('data-n',k);more.textContent='+ '+k+' weitere';more.hidden=false;
     }
   }
   function nextLessonIso(fach){
