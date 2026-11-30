@@ -624,7 +624,7 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
     return tag;
   }
   var hwShown='';
-  /* Übersicht: heute Fälliges (falls vorhanden) und die nächsten drei Schultage (Mo–Fr) */
+  /* Übersicht: nur Eingetragenes für heute und die nächsten drei Schultage (Mo–Fr) */
   function naechsteSchultage(now,n){
     var out=[],d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
     while(out.length<n){d.setDate(d.getDate()+1);if(PLAN[d.getDay()])out.push(isoOf(d));}
@@ -639,15 +639,15 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
     var list=hwSorted(),key=today+'|'+JSON.stringify(list);
     if(key===hwShown)return;
     hwShown=key;
-    var ul=$('hwList'),html='',shown=0,days=naechsteSchultage(now,3);
-    if(list.some(function(h){return h.due===today;}))days.unshift(today);
+    var ul=$('hwList'),html='',days=naechsteSchultage(now,3);
+    days.unshift(today);
     days.forEach(function(iso){
       var items=list.filter(function(h){return h.due===iso;}),d=fromIso(iso);
-      shown+=items.length;
+      if(!items.length)return;
       var wann=iso===today?'heute':(iso===tomorrow?'morgen':'');
-      html+='<li class="hw-day'+(iso===today?' today':'')+'"><span class="hw-date">'+WD_KURZ[d.getDay()]+', '+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+(wann?'<small>'+wann+'</small>':'')+'</span><span class="hw-entries">'+(items.length?items.map(hwEntry).join(''):'<span class="hw-none">keine</span>')+'<span class="hw-more" hidden></span></span></li>';
+      html+='<li class="hw-day'+(iso===today?' today':'')+'"><span class="hw-date">'+WD_KURZ[d.getDay()]+', '+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+(wann?'<small>'+wann+'</small>':'')+'</span><span class="hw-entries">'+items.map(hwEntry).join('')+'<span class="hw-more" hidden></span></span></li>';
     });
-    if(list.length>shown)html+='<li class="hw-later">+ '+(list.length-shown)+' später (unter „Eintragen“)</li>';
+    if(!html)html='<li class="hw-empty">Keine Hausaufgaben.</li>';
     ul.innerHTML=html;
     hwFit(ul);
   }
