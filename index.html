@@ -574,10 +574,10 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
     return hw.slice().sort(function(a,b){return a.due<b.due?-1:(a.due>b.due?1:(a.fach<b.fach?-1:(a.fach>b.fach?1:0)));});
   }
   function dueLabel(due,today,tomorrow){
-    if(due===today)return 'heute fällig';
-    if(due===tomorrow)return 'morgen fällig';
-    var d=fromIso(due);
-    return 'bis '+WD_KURZ[d.getDay()]+', '+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.';
+    var d=fromIso(due),tag=WD_KURZ[d.getDay()]+', '+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.';
+    if(due===today)return 'heute · '+tag;
+    if(due===tomorrow)return 'morgen · '+tag;
+    return tag;
   }
   var hwShown='';
   function hwRender(now){
