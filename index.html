@@ -232,7 +232,7 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
 .spruch-text{font-weight:600;font-size:2.3cqw;line-height:1.2;text-wrap:balance;flex:1 1 auto;min-width:0}
 .spruch .btn{flex:none}
 /* ---------- Skyline als Hintergrund der ganzen Bühne ---------- */
-.stage{background:url("img/skyline.jpg") center/cover no-repeat;border-radius:calc(var(--u) * 1.4);gap:calc(var(--u) * 0.9);padding:calc(var(--u) * 1);grid-template-rows:calc(var(--u) * 11.6) calc(var(--u) * 16.8) minmax(0,1fr) calc(var(--u) * 6) auto;grid-template-areas:"head head head" "line line line" "timer hw day" "spruch spruch spruch" "links links links"}
+.stage{background:url("img/skyline.jpg") center/cover no-repeat;border-radius:calc(var(--u) * 1.4);gap:calc(var(--u) * 0.9);padding:calc(var(--u) * 1);grid-template-rows:calc(var(--u) * 9) calc(var(--u) * 16.8) minmax(0,1fr) calc(var(--u) * 6) auto;grid-template-areas:"head head head" "line line line" "timer hw day" "spruch spruch spruch" "links links links"}
 .head{align-items:flex-start;padding:0;border:0;background:none;box-shadow:none}
 .greet-text{max-width:48%;background:rgba(255,255,255,.9)}
 .baer{height:78%;bottom:0}
@@ -256,6 +256,10 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.fall{display:none}}
 .deco{position:absolute;left:58%;bottom:0;height:96%;pointer-events:none;z-index:1}
 .deco svg{display:block;height:100%;width:auto}
+/* Kranz/Zeichnung und Bär höher, Fahrplan näher an der Begrüßung */
+.head .deco{top:-8%;bottom:auto;height:114%}
+.head .baer{top:-4%;bottom:auto;height:108%}
+.head .bubble{top:1cqw}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
