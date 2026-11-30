@@ -31,12 +31,14 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
 /* ---------- Bühne 16:9 ---------- */
 .stage{
   position:relative;container-type:size;
+  /* --u = 1 % der Bühnenbreite. Für die Bühne selbst nötig, weil cqw sich bei ihr auf das Fenster bezieht. */
+  --u:min(calc((100vw - 32px) / 100),calc((100vh - 16px) * 16 / 900));
   width:min(calc(100vw - 32px),calc((100vh - 16px) * 16 / 9));
   height:min(calc((100vw - 32px) * 9 / 16),calc(100vh - 16px));
-  font-size:1.12cqw;line-height:1.25;hyphens:auto;
-  display:grid;gap:1.1cqw;padding:1.2cqw;
+  font-size:calc(var(--u) * 1.12);line-height:1.25;hyphens:auto;
+  display:grid;gap:calc(var(--u) * 1.1);padding:calc(var(--u) * 1.2);
   grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);
-  grid-template-rows:8.2cqw minmax(0,1fr) 16.6cqw 7cqw auto;
+  grid-template-rows:calc(var(--u) * 8.2) minmax(0,1fr) calc(var(--u) * 16.6) calc(var(--u) * 7) auto;
   grid-template-areas:"head head head" "timer hw day" "line line line" "spruch spruch spruch" "links links links";
 }
 .links{grid-area:links;text-align:center;font-size:8pt;line-height:1.3;color:var(--ink)}
@@ -139,16 +141,16 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
 .hw-item{display:flex;align-items:center;gap:.8cqw;min-width:0;cursor:pointer;border-radius:.6cqw;padding:.15cqw .3cqw;margin:-.15cqw -.3cqw}
 .hw-item:hover{background:rgba(255,255,255,.7)}
 .hw-item:focus-visible{outline:.2cqw solid var(--w4);outline-offset:.1cqw}
-.hw-img{width:2.4cqw;height:2.4cqw;border-radius:.5cqw;flex:none;background:var(--sc,#fff) var(--img) center/100% 100% no-repeat;border:.14cqw solid var(--pencil);box-shadow:0 0 0 .14cqw var(--sc,transparent)}
+.hw-img{width:3cqw;height:3cqw;border-radius:.5cqw;flex:none;background:var(--sc,#fff) var(--img) center/100% 100% no-repeat;border:.14cqw solid var(--pencil);box-shadow:0 0 0 .14cqw var(--sc,transparent)}
 .hw-t{min-width:0;display:block}
-.hw-task{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-weight:500;font-size:1.15cqw;line-height:1.15;overflow-wrap:anywhere}
+.hw-task{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-weight:500;font-size:1.55cqw;line-height:1.15;overflow-wrap:anywhere}
 .hw-fach{font-weight:700}
-.hw-due{display:block;font-size:.95cqw;color:#5B6580;line-height:1.2}
-.hw-item.today .hw-img{width:3.4cqw;height:3.4cqw;border-width:.18cqw}
-.hw-item.today .hw-task{color:var(--acc);font-weight:700;font-size:1.65cqw}
-.hw-item.today .hw-due{color:var(--acc);font-weight:700;font-size:1.05cqw;text-transform:uppercase;letter-spacing:.04em}
+.hw-due{display:block;font-size:1.25cqw;color:#5B6580;line-height:1.2}
+.hw-item.today .hw-img{width:3.8cqw;height:3.8cqw;border-width:.18cqw}
+.hw-item.today .hw-task{color:var(--acc);font-weight:700;font-size:1.95cqw}
+.hw-item.today .hw-due{color:var(--acc);font-weight:700;font-size:1.35cqw;text-transform:uppercase;letter-spacing:.04em}
 .hw-empty{font-weight:600;font-size:1.6cqw;color:#5B6580}
-.hw-more{font-weight:600;font-size:1cqw;color:#5B6580}
+.hw-more{font-weight:600;font-size:1.2cqw;color:#5B6580}
 
 /* ---------- Eingabefenster ---------- */
 .modal{position:fixed;inset:0;z-index:50;background:rgba(27,39,68,.55);display:grid;place-items:center;padding:16px}
@@ -216,13 +218,21 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
 .ok svg{display:block;width:100%;height:100%}
 .stop.past:not(.brk) .ok{display:block}
 
+/* ---------- Vertretung: unsichtbar, bis man draufklickt oder ein Name drinsteht ---------- */
+.vtr{width:100%;max-width:11cqw;margin-top:.2cqw;padding:0 .3cqw;height:1.8cqw;font-family:var(--f);font-size:1.25cqw;font-weight:700;text-align:center;color:var(--acc);background:transparent;border:.14cqw dashed transparent;border-radius:.6cqw;position:relative;z-index:4}
+.vtr:hover{border-color:rgba(43,58,102,.45)}
+.vtr:focus{outline:none;border-color:var(--pencil);background:#fff}
+.vtr:not(:placeholder-shown){background:#fff;border:.14cqw solid var(--acc)}
+.vtr::placeholder{color:transparent}
+.vtr:focus::placeholder{color:#8A93A8;font-weight:400}
+
 /* ---------- Mutmachspruch ---------- */
 .spruch{display:flex;align-items:center;gap:1.6cqw}
 .spruch .tag{margin:0;flex:none;max-width:12cqw}
 .spruch-text{font-weight:600;font-size:2.3cqw;line-height:1.2;text-wrap:balance;flex:1 1 auto;min-width:0}
 .spruch .btn{flex:none}
 /* ---------- Skyline als Hintergrund der ganzen Bühne ---------- */
-.stage{background:url("img/skyline.jpg") center/cover no-repeat;border-radius:1.4cqw;gap:.9cqw;padding:1cqw;grid-template-rows:13cqw minmax(0,1fr) 15.4cqw 6cqw auto}
+.stage{background:url("img/skyline.jpg") center/cover no-repeat;border-radius:calc(var(--u) * 1.4);gap:calc(var(--u) * 0.9);padding:calc(var(--u) * 1);grid-template-rows:calc(var(--u) * 11.6) calc(var(--u) * 16.8) minmax(0,1fr) calc(var(--u) * 6) auto;grid-template-areas:"head head head" "line line line" "timer hw day" "spruch spruch spruch" "links links links"}
 .head{align-items:flex-start;padding:0;border:0;background:none;box-shadow:none}
 .greet-text{max-width:48%;background:rgba(255,255,255,.9)}
 .baer{height:78%;bottom:0}
@@ -275,6 +285,13 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
     <img class="baer" src="img/baer.jpg" alt="" width="560" height="560">
   </header>
 
+  <section class="panel lineblk" aria-label="Tagesablauf">
+    <div class="line-head">
+      <h2 class="tag" id="lineTitle">Unser Tag</h2>
+    </div>
+    <div class="line" id="line"></div>
+  </section>
+
   <section class="panel day" aria-label="Datum">
     <span class="tag">Heute ist</span>
     <div class="date-de tab" id="dateDe">24.11.2026</div>
@@ -299,13 +316,6 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
       <button class="btn sm" id="hwOpen" type="button">Eintragen</button>
     </div>
     <ul class="hw-list" id="hwList"></ul>
-  </section>
-
-  <section class="panel lineblk" aria-label="Tagesablauf">
-    <div class="line-head">
-      <h2 class="tag" id="lineTitle">Unser Tag</h2>
-    </div>
-    <div class="line" id="line"></div>
   </section>
 
   <section class="panel spruch" aria-label="Mutmachspruch">
@@ -425,6 +435,25 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
   var CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#12A150" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 12.8l5.8 5.8L20.4 6"/></svg>';
   var HERE='<span class="here"><img class="zug" src="img/zug.jpg" alt="">Du bist hier</span>';
   var lastKey='';
+  /* Vertretung gilt nur für den angezeigten Tag (am Wochenende: für Montag) */
+  var VTR_KEY='klassenboard-vertretung-v1',vtr={datum:'',namen:{}};
+  function planDatum(now){
+    var d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);
+    return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  }
+  function vtrLoad(datum){
+    if(vtr.datum===datum)return;
+    vtr={datum:datum,namen:{}};
+    try{var r=JSON.parse(localStorage.getItem(VTR_KEY));if(r&&r.datum===datum&&r.namen)vtr=r;}catch(e){}
+  }
+  $('line').addEventListener('input',function(e){
+    var el=e.target;if(!el.classList.contains('vtr'))return;
+    var i=el.getAttribute('data-i');
+    if(el.value)vtr.namen[i]=el.value;else delete vtr.namen[i];
+    try{localStorage.setItem(VTR_KEY,JSON.stringify(vtr));}catch(err){}
+  });
+  $('line').addEventListener('keydown',function(e){if(e.target.classList.contains('vtr')&&(e.key==='Enter'||e.key==='Escape'))e.target.blur();});
   function render(now){
     var day=now.getDay(),weekend=false;
     if(day===0||day===6){day=1;weekend=true;}
@@ -436,7 +465,7 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
     var before=!weekend&&cur<0&&nowM<mins(tl[0].s);
     var after=!weekend&&cur<0&&nowM>=mins(tl[tl.length-1].e);
     $('lineTitle').textContent=weekend?'Unser Tag am Montag':'Unser Tag';
-    var key=day+'|'+weekend+'|'+cur+'|'+before+'|'+after,html='';
+    var key=planDatum(now)+'|'+day+'|'+weekend+'|'+cur+'|'+before+'|'+after,html='';
     if(key!==lastKey){
       lastKey=key;
       for(i=0;i<tl.length;i++){
@@ -446,10 +475,16 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
           html+='<div class="stop brk '+st+'">'+(st==='now'?HERE:'')+'<span class="dot"></span><span class="nm">'+it.name+'</span></div>';
         }else{
           var sj=SUBJ[it.f];
-          html+='<div class="stop '+st+'" style="--sc:'+sj.c+';--img:url('+sj.img+')">'+(st==='now'?HERE:'')+'<span class="dot">'+sj.abbr+'</span><span class="ok">'+CHECK+'</span><span class="nm">'+sj.abbr+'</span></div>';
+          html+='<div class="stop '+st+'" style="--sc:'+sj.c+';--img:url('+sj.img+')">'+(st==='now'?HERE:'')+'<span class="dot">'+sj.abbr+'</span><span class="ok">'+CHECK+'</span><span class="nm">'+sj.abbr+'</span><input class="vtr" type="text" maxlength="14" autocomplete="off" placeholder="Vertretung" data-i="'+i+'" aria-label="Vertretung für '+it.f+' um '+it.s+' Uhr"></div>';
         }
       }
+      var akt=document.activeElement,merk=akt&&akt.classList.contains('vtr')?[akt.getAttribute('data-i'),akt.selectionStart,akt.selectionEnd]:null;
       $('line').innerHTML=html;
+      vtrLoad(planDatum(now));
+      Array.prototype.forEach.call($('line').querySelectorAll('.vtr'),function(el){
+        el.value=vtr.namen[el.getAttribute('data-i')]||'';
+        if(merk&&el.getAttribute('data-i')===merk[0]){el.focus();el.setSelectionRange(merk[1],merk[2]);}
+      });
     }
   }
 
@@ -638,6 +673,9 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
   delModal.addEventListener('click',function(e){if(e.target===delModal)closeDel();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!delModal.hidden)closeDel();});
   hwLoad();
+  function hwRefit(){hwShown='';hwRender(new Date());}
+  window.addEventListener('resize',hwRefit);
+  if(document.fonts)document.fonts.ready.then(hwRefit);
 
   /* ---------- Jahreszeiten ---------- */
   /* Schultermine Berlin. Bitte jedes Schuljahr prüfen und ergänzen. [von, bis] */
