@@ -538,7 +538,10 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
   function showTimer(){
     var s=Math.max(0,Math.ceil(remain));
     cMin.value=pad(Math.floor(s/60));cSec.value=pad(s%60);
-    bar.style.width=(setSec>0?Math.max(0,remain/setSec)*100:0)+'%';
+    var anteil=setSec>0?Math.max(0,remain/setSec):0;
+    bar.style.width=(anteil*100)+'%';
+    /* Balken: grün, ab 15 % Restzeit gelb, ab 5 % rot */
+    bar.style.background=anteil<=0.05?'#E0475F':(anteil<=0.15?'#F2B600':'#2FAE6B');
     clock.classList.toggle('warn',running&&s<=10&&s>0);
   }
   function enableSet(on){cMin.readOnly=cSec.readOnly=!on;}
@@ -546,10 +549,18 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
   var wecker=new Audio('audio/wecker.wav');wecker.preload='auto';
   function stopAlarm(){wecker.pause();wecker.currentTime=0;}
   function alarm(){stopAlarm();var p=wecker.play();if(p)p.catch(function(){});}
+  /* Nach dem Ton blinkt 00:00 noch 30 Sekunden, danach springt der Timer auf 00:00 zurück */
+  var doneTimer=null;
   function finish(){
     clearInterval(iv);iv=null;running=false;remain=0;showTimer();
     clock.classList.add('done');goBtn.textContent='Nochmal';enableSet(true);goBtn.dataset.state='done';
     alarm();
+    clearTimeout(doneTimer);
+    doneTimer=setTimeout(function(){
+      doneTimer=null;
+      if(goBtn.dataset.state!=='done')return;
+      setSec=0;remain=0;resetClock();goBtn.textContent='Start';showTimer();
+    },30000);
   }
   function tick(){
     remain=(endAt-Date.now())/1000;
@@ -558,7 +569,7 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
   }
   function resetClock(){clock.classList.remove('done','warn');goBtn.dataset.state='';}
   goBtn.addEventListener('click',function(){
-    stopAlarm();
+    stopAlarm();clearTimeout(doneTimer);doneTimer=null;
     if(goBtn.dataset.state==='done'){remain=setSec;resetClock();showTimer();}
     if(running){clearInterval(iv);iv=null;running=false;goBtn.textContent='Weiter';enableSet(false);showTimer();return;}
     if(remain<=0)return;
@@ -566,13 +577,13 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
     iv=setInterval(tick,200);tick();
   });
   $('tReset').addEventListener('click',function(){
-    stopAlarm();clearInterval(iv);iv=null;running=false;remain=setSec;resetClock();goBtn.textContent='Start';enableSet(true);showTimer();
+    stopAlarm();clearTimeout(doneTimer);doneTimer=null;clearInterval(iv);iv=null;running=false;remain=setSec;resetClock();goBtn.textContent='Start';enableSet(true);showTimer();
   });
   /* Minuten und Sekunden direkt eintippen */
   function readInputs(){
     var m=parseInt(cMin.value,10)||0,s=parseInt(cSec.value,10)||0;
     setSec=Math.min(99*60+59,m*60+s);remain=setSec;resetClock();goBtn.textContent='Start';
-    bar.style.width=(setSec>0?100:0)+'%';
+    clearTimeout(doneTimer);doneTimer=null;showTimer();
   }
   [cMin,cSec].forEach(function(el){
     el.addEventListener('focus',function(){if(!el.readOnly)el.select();});
