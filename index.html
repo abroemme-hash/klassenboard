@@ -538,11 +538,14 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
   function showTimer(){
     var s=Math.max(0,Math.ceil(remain));
     cMin.value=pad(Math.floor(s/60));cSec.value=pad(s%60);
+    updateBar();
+    clock.classList.toggle('warn',running&&s<=10&&s>0);
+  }
+  function updateBar(){
     var anteil=setSec>0?Math.max(0,remain/setSec):0;
     bar.style.width=(anteil*100)+'%';
     /* Balken: grün, ab 15 % Restzeit gelb, ab 5 % rot */
     bar.style.background=anteil<=0.05?'#E0475F':(anteil<=0.15?'#F2B600':'#2FAE6B');
-    clock.classList.toggle('warn',running&&s<=10&&s>0);
   }
   function enableSet(on){cMin.readOnly=cSec.readOnly=!on;}
   /* Weckton aus audio/wecker.wav. "Zurück" stoppt ihn. */
@@ -583,7 +586,7 @@ button:focus-visible{outline:4px solid var(--w4);outline-offset:3px}
   function readInputs(){
     var m=parseInt(cMin.value,10)||0,s=parseInt(cSec.value,10)||0;
     setSec=Math.min(99*60+59,m*60+s);remain=setSec;resetClock();goBtn.textContent='Start';
-    clearTimeout(doneTimer);doneTimer=null;showTimer();
+    clearTimeout(doneTimer);doneTimer=null;updateBar();
   }
   [cMin,cSec].forEach(function(el){
     el.addEventListener('focus',function(){if(!el.readOnly)el.select();});
